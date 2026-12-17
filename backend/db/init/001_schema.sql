@@ -5,7 +5,7 @@ CREATE TABLE products (
   id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   sku        varchar(50)  NOT NULL UNIQUE,
   nama       varchar(200) NOT NULL,
-  lokasi_rak varchar(20)  NOT NULL CHECK (lokasi_rak ~ '^[A-Z]{1,2}-[0-9]{2}-[0-9]{2}-[0-9]{1,2}$'),
+  lokasi_rak varchar(20)  NOT NULL CHECK (lokasi_rak ~ '^[A-Z]{1,2}-[0-9]{2}-[0-9]{2}(-[0-9]{1,2})?$'),
   stok       integer      NOT NULL DEFAULT 0 CHECK (stok >= 0),
   created_at timestamptz  NOT NULL DEFAULT now()
 );

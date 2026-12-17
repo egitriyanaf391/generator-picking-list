@@ -1,4 +1,4 @@
-// Disalin dari docs/api-contract.md bagian "Tipe TypeScript" (v0.3).
+// Disalin dari docs/api-contract.md bagian "Tipe TypeScript" (v0.4).
 // Ubah kontrak dulu bila tipe ini perlu berubah.
 
 /** Waktu ISO 8601 UTC, mis. "2026-12-17T03:15:00.000Z". */
@@ -10,7 +10,7 @@ export interface Product {
   id: number;
   sku: string;
   nama: string;
-  /** Format Zona-Lorong-Rak-Level, huruf kapital, mis. "A-01-03-2". */
+  /** Format Zona-Lorong-Rak[-Level], huruf kapital, mis. "A-01-03" atau "A-01-03-2". */
   lokasiRak: string;
   /** 0 – 2147483647. Hanya informasi; tidak dikurangi saat picking. */
   stok: number;
@@ -68,7 +68,7 @@ export interface PickingListLine {
   productId: number;
   sku: string;
   nama: string;
-  /** Format Zona-Lorong-Rak-Level, mis. "A-01-03-2". */
+  /** Format Zona-Lorong-Rak[-Level], mis. "A-01-03" atau "A-01-03-2". */
   lokasiRak: string;
   /** Jumlah orders[].qty. */
   totalQty: number;

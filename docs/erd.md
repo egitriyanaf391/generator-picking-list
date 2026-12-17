@@ -1,6 +1,6 @@
 # ERD — Generator Picking List (MVP, PostgreSQL)
 
-**Versi:** 0.2 · Rujukan: [prd.md](prd.md) bagian 4 (Fitur MVP). Hanya tabel MVP; fitur tambahan (stok kurang, riwayat lengkap, barcode, dll.) belum dimodelkan.
+**Versi:** 0.3 · Rujukan: [prd.md](prd.md) bagian 4 (Fitur MVP). Hanya tabel MVP; fitur tambahan (stok kurang, riwayat lengkap, barcode, dll.) belum dimodelkan.
 
 ## Diagram
 
@@ -10,7 +10,7 @@ erDiagram
         bigint      id          PK  "identity"
         varchar     sku         UK  "maks 50, NOT NULL"
         varchar     nama            "maks 200, NOT NULL"
-        varchar     lokasi_rak      "maks 20, NOT NULL, format Zona-Lorong-Rak-Level"
+        varchar     lokasi_rak      "maks 20, NOT NULL, format Zona-Lorong-Rak[-Level]"
         integer     stok            "NOT NULL, default 0, >= 0, hanya informasi"
         timestamptz created_at      "NOT NULL, default now()"
     }
@@ -75,7 +75,7 @@ Untuk mengubah pesanan yang sudah masuk batch, keluarkan dulu pesanan dari batch
 |---|---|---|
 | products | `PRIMARY KEY (id)` | — |
 | products | `UNIQUE (sku)` | Kode SKU tidak boleh ganda. |
-| products | `CHECK (lokasi_rak ~ '^[A-Z]{1,2}-[0-9]{2}-[0-9]{2}-[0-9]{1,2}$')` | Format `Zona-Lorong-Rak-Level`, mis. `A-01-03-2`. Zona 1–2 huruf kapital; lorong & rak tepat 2 digit; level 1–2 digit (cegah overflow saat `::int`). |
+| products | `CHECK (lokasi_rak ~ '^[A-Z]{1,2}-[0-9]{2}-[0-9]{2}(-[0-9]{1,2})?$')` | Format `Zona-Lorong-Rak` atau `Zona-Lorong-Rak-Level`, mis. `A-01-03` atau `A-01-03-2`. Zona 1–2 huruf kapital; lorong & rak tepat 2 digit; level opsional, 1–2 digit (cegah overflow saat `::int`). |
 | products | `CHECK (stok >= 0)` | Stok tidak negatif. |
 | orders | `PRIMARY KEY (id)` | — |
 | orders | `UNIQUE (nomor)` | Nomor pesanan tidak boleh ganda. |
@@ -246,7 +246,7 @@ Sesuai keputusan desain, **total qty tidak disimpan**. Nilai berikut dihitung sa
 | Status picking list | *Selesai* bila semua baris tercentang; selain itu *Berjalan*. Picking list selalu punya ≥ 1 pesanan (T-2), jadi status tidak pernah kosong. |
 | Status pesanan | Lihat [Siklus hidup pesanan](#siklus-hidup-pesanan). |
 
-Contoh query tampilan picker, diurutkan Zona → Lorong → Rak → Level (lorong, rak, level sebagai angka), lalu SKU sebagai penentu urutan bila lokasinya sama:
+Contoh query tampilan picker, diurutkan Zona → Lorong → Rak → Level (lorong, rak, level sebagai angka; lokasi tanpa level dianggap level 0), lalu SKU sebagai penentu urutan bila lokasinya sama:
 
 ```sql
 SELECT p.lokasi_rak,
@@ -266,7 +266,7 @@ ORDER BY length(split_part(p.lokasi_rak, '-', 1)),
          split_part(p.lokasi_rak, '-', 1) COLLATE "C",
          split_part(p.lokasi_rak, '-', 2)::int,
          split_part(p.lokasi_rak, '-', 3)::int,
-         split_part(p.lokasi_rak, '-', 4)::int,
+         COALESCE(NULLIF(split_part(p.lokasi_rak, '-', 4), '')::int, 0),
          p.sku;
 ```
 
@@ -292,6 +292,9 @@ WHERE  plo.order_id = oi.order_id
 - Kunci memakai `bigint GENERATED ALWAYS AS IDENTITY`; `sku` dan `nomor` tetap unik sebagai kunci bisnis, tetapi tidak dijadikan PK agar bisa diubah tanpa merusak FK.
 
 ## Riwayat perubahan
+
+**v0.3:**
+1. Level di `lokasi_rak` menjadi opsional (`Zona-Lorong-Rak` atau `Zona-Lorong-Rak-Level`), karena data contoh gudang ([data-contoh.md](data-contoh.md)) memakai 3 bagian, mis. `C-02-01`. Lokasi tanpa level diurutkan sebagai level 0.
 
 **v0.2** (hasil review terhadap PRD):
 1. Item pesanan dalam batch dikunci (T-5).

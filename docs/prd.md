@@ -1,6 +1,6 @@
 # PRD — Generator Picking List
 
-**Versi:** 0.2 (draf) · **Tanggal:** 17 Desember 2026
+**Versi:** 0.3 (draf) · **Tanggal:** 17 Desember 2026
 **Konteks:** Gudang toko online, 1 gudang, tanpa login.
 
 ## 1. Latar belakang & tujuan
@@ -55,7 +55,7 @@ Tidak ada login. Semua pengguna memakai aplikasi web yang sama, dan datanya ters
 
 | # | Fitur | Keterangan |
 |---|---|---|
-| M1 | **Master produk** | CRUD SKU: kode SKU (unik), nama produk, lokasi rak, stok. Format lokasi `Zona-Lorong-Rak-Level`, mis. `A-01-03-2`, divalidasi saat disimpan. Stok hanya informasi yang diisi manual dan tidak dikurangi otomatis saat picking. |
+| M1 | **Master produk** | CRUD SKU: kode SKU (unik), nama produk, lokasi rak, stok. Format lokasi `Zona-Lorong-Rak` dengan level opsional (`Zona-Lorong-Rak-Level`), mis. `A-01-03` atau `A-01-03-2`, divalidasi saat disimpan. Stok hanya informasi yang diisi manual dan tidak dikurangi otomatis saat picking. |
 | M2 | **Input pesanan manual** | Form no. order (unik), nama pelanggan, dan baris item (SKU dipilih dari master produk; SKU baru tidak bisa dibuat dari form ini; qty ≥ 1, minimal 1 item). Status pesanan: *Baru* → *Dalam picking* → *Sudah di-pick*. Item pesanan terkunci selama pesanan ada di picking list. |
 | M3 | **Buat picking list (batch)** | Pilih 1–20 pesanan berstatus *Baru*. Pesanan yang sudah masuk batch tidak bisa dipilih lagi. Admin boleh mengeluarkan pesanan dari batch yang masih berjalan selama batch tetap berisi minimal 1 pesanan; centang pesanan itu direset dan pesanan kembali *Baru*. |
 | M4 | **Penggabungan & pengurutan** | Item digabung per SKU (qty dijumlahkan), lalu diurutkan berdasarkan Zona → Lorong → Rak → Level (perbandingan angka, bukan teks: `02` < `10`). |
@@ -108,6 +108,8 @@ Tidak ada pertanyaan terbuka. Keputusan yang sudah diambil:
 | Tempat hosting server? | **PC lokal di gudang** dengan Docker Compose, diakses lewat LAN/Wi-Fi gudang (M9). |
 
 ## 9. Riwayat perubahan
+
+**v0.3:** Level di lokasi rak menjadi opsional (M1), menyesuaikan data contoh gudang ([data-contoh.md](data-contoh.md)) dan [erd.md](erd.md) v0.3.
 
 **v0.2:**
 1. Semua pertanyaan terbuka di bagian 8 diputuskan: stack React + shadcn/ui, Express, PostgreSQL; hosting di PC lokal gudang (M9, bagian 7); SKU baru wajib lewat master produk (M2); pesanan boleh dikeluarkan dari batch berjalan (M3).

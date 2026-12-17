@@ -1,4 +1,15 @@
-import type { ApiErrorBody, ApiErrorCode, ApiErrorDetail } from '@/api/types';
+import type {
+  ApiErrorBody,
+  ApiErrorCode,
+  ApiErrorDetail,
+  ApiList,
+  ApiSuccess,
+  CreatePickingListRequest,
+  Order,
+  OrderStatus,
+  PickingList,
+  PickingListSummary,
+} from '@/api/types';
 
 /** Semua endpoint diawali /api; di mode dev diteruskan ke backend oleh proxy Vite. */
 export const API_BASE = '/api';
@@ -77,3 +88,27 @@ export async function apiRequest<T>(method: HttpMethod, path: string, body?: unk
 
   return json as T;
 }
+
+// ---------- Endpoint yang dipakai halaman picking ----------
+
+/**
+ * Fungsi API yang dipakai aplikasi. `src/api/mock.ts` mengimplementasikan antarmuka yang sama
+ * untuk test, sehingga komponen bisa diuji tanpa server.
+ */
+export interface PickingApi {
+  /** GET /api/orders?status=… (maks. 100 per halaman, cukup untuk satu gudang kecil). */
+  listOrders(status?: OrderStatus): Promise<ApiList<Order>>;
+  /** POST /api/picking-lists */
+  createPickingList(orderIds: number[]): Promise<ApiSuccess<PickingList>>;
+  /** GET /api/picking-lists, terbaru dulu. */
+  listPickingLists(): Promise<ApiList<PickingListSummary>>;
+  /** GET /api/picking-lists/:id */
+  getPickingList(id: number): Promise<ApiSuccess<PickingList>>;
+}
+
+export const api: PickingApi = {
+  listOrders: (status) => apiRequest('GET', status ? `/orders?status=${encodeURIComponent(status)}` : '/orders'),
+  createPickingList: (orderIds) => apiRequest('POST', '/picking-lists', { orderIds } satisfies CreatePickingListRequest),
+  listPickingLists: () => apiRequest('GET', '/picking-lists'),
+  getPickingList: (id) => apiRequest('GET', `/picking-lists/${id}`),
+};

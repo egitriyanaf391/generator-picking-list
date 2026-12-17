@@ -1,6 +1,6 @@
 # Kontrak REST API — Generator Picking List
 
-**Versi:** 0.3 · Rujukan: [prd.md](prd.md) v0.2, [erd.md](erd.md) v0.2
+**Versi:** 0.4 · Rujukan: [prd.md](prd.md) v0.3, [erd.md](erd.md) v0.3
 
 Dokumen ini mencakup seluruh endpoint untuk fitur MVP (PRD M1–M9): pesanan, produk, dan picking list beserta aksi centang dan pengeluaran pesanan dari batch.
 
@@ -69,7 +69,7 @@ Dokumen ini mencakup seluruh endpoint untuk fitur MVP (PRD M1–M9): pesanan, pr
 Di semua response, urutan menurut `lokasiRak` mengikuti [erd.md](erd.md#nilai-turunan-tidak-disimpan):
 
 1. Zona menurut **panjangnya** dulu, lalu urutan huruf A–Z. Jadi `A … Z`, lalu `AA, AB …`.
-2. Lorong, rak, dan level dibandingkan **sebagai angka**, jadi `A-02` sebelum `A-10`.
+2. Lorong, rak, dan level dibandingkan **sebagai angka**, jadi `A-02` sebelum `A-10`. Lokasi tanpa level dianggap level 0.
 3. Bila lokasinya sama, diurutkan menurut `sku`.
 
 Pengurutan dilakukan oleh server. Implementasi di JavaScript tidak boleh memakai perbandingan string biasa, karena hasilnya akan menaruh `AA` sebelum `B`.
@@ -1582,7 +1582,7 @@ Menambah produk ke master (PRD M1).
 |---|---|---|---|
 | `sku` | string | Ya | 1–50 karakter setelah di-*trim*. Unik. |
 | `nama` | string | Ya | 1–200 karakter setelah di-*trim*. |
-| `lokasiRak` | string | Ya | Diubah ke huruf kapital oleh server, lalu harus cocok dengan `^[A-Z]{1,2}-[0-9]{2}-[0-9]{2}-[0-9]{1,2}$` (ERD), mis. `A-01-03-2`. |
+| `lokasiRak` | string | Ya | Diubah ke huruf kapital oleh server, lalu harus cocok dengan `^[A-Z]{1,2}-[0-9]{2}-[0-9]{2}(-[0-9]{1,2})?$` (ERD), mis. `A-01-03` atau `A-01-03-2`. |
 | `stok` | integer | Tidak | 0 – 2147483647, default `0`. Hanya informasi; tidak dikurangi saat picking (PRD M1). |
 
 ### Request
@@ -1636,7 +1636,7 @@ X-Request-Id: d1e0f9a8-b7c6-4ff7-8cb2-a9b0c1d2e3f9
     "message": "Data yang dikirim tidak valid",
     "details": [
       { "field": "nama", "message": "Nama wajib diisi, maksimal 200 karakter" },
-      { "field": "lokasiRak", "message": "Format lokasi rak harus Zona-Lorong-Rak-Level, mis. A-01-03-2" },
+      { "field": "lokasiRak", "message": "Format lokasi rak harus Zona-Lorong-Rak atau Zona-Lorong-Rak-Level, mis. A-01-03 atau A-01-03-2" },
       { "field": "stok", "message": "Stok harus bilangan bulat 0–2147483647" }
     ],
     "requestId": "d1e0f9a8-b7c6-4ff7-8cb2-a9b0c1d2e3f9"
@@ -2317,6 +2317,8 @@ Semua fitur MVP (PRD M1–M9) sudah punya endpoint. Fitur tambahan PRD T1–T7 (
 
 ## Riwayat perubahan
 
+**v0.4:** Level di `lokasiRak` opsional (ERD v0.3); pesan validasinya ikut disesuaikan. Lokasi tanpa level diurutkan sebagai level 0.
+
 **v0.3** (melengkapi endpoint MVP berdasarkan PRD v0.2 dan ERD v0.2):
 
 1. Endpoint pesanan: `GET /api/orders/:id`, `POST /api/orders`, `PUT /api/orders/:id`, `DELETE /api/orders/:id` (M2). Ubah dan hapus hanya untuk pesanan `"baru"`.
@@ -2349,7 +2351,7 @@ export interface Product {
   id: number;
   sku: string;
   nama: string;
-  /** Format Zona-Lorong-Rak-Level, huruf kapital, mis. "A-01-03-2". */
+  /** Format Zona-Lorong-Rak[-Level], huruf kapital, mis. "A-01-03" atau "A-01-03-2". */
   lokasiRak: string;
   /** 0 – 2147483647. Hanya informasi; tidak dikurangi saat picking. */
   stok: number;
@@ -2407,7 +2409,7 @@ export interface PickingListLine {
   productId: number;
   sku: string;
   nama: string;
-  /** Format Zona-Lorong-Rak-Level, mis. "A-01-03-2". */
+  /** Format Zona-Lorong-Rak[-Level], mis. "A-01-03" atau "A-01-03-2". */
   lokasiRak: string;
   /** Jumlah orders[].qty. */
   totalQty: number;
