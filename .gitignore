@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Environment (rahasia lokal)
+.env
+.env.*
+!.env.example
+
+# Claude Code: pengaturan lokal per pengguna
+.claude/settings.local.json
+
+# Build & test output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
